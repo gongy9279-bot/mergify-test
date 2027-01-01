@@ -1,0 +1,37 @@
+name: Test Engine
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate JUnit with special-char test names
+        run: |
+          python3 - <<'PY'
+          from xml.sax.saxutils import quoteattr
+          cases = [
+              ("test_<script>alert(1)</script>", True),
+              ("test_@gongy9279-bot_[link](https://example.com)", True),
+              ("test_{{author}}_@mergifyio queue", True),
+              ("test_../../etc/passwd", False),
+              ("test_\"quote'_emoji_\U0001f525", False),
+              ("test_normal", False),
+          ]
+          parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<testsuites>', '<testsuite name="huohuo-special" tests="6" failures="3">']
+          for name, failed in cases:
+              parts.append(f'<testcase classname="huohuo.special" name={quoteattr(name)} time="0.01">')
+              if failed:
+                  parts.append('<failure message="huohuo failure &lt;b&gt;bold&lt;/b&gt; @gongy9279-bot">details</failure>')
+              parts.append('</testcase>')
+          parts += ['</testsuite>', '</testsuites>']
+          open('junit.xml', 'w', encoding='utf-8').write('\n'.join(parts))
+          PY
+      - name: Upload to Mergify Test Engine
+        if: success() || failure()
+        uses: mergifyio/gha-mergify-ci@v55
+        with:
+          report_path: junit.xml
