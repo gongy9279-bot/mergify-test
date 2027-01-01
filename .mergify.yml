@@ -13,3 +13,8 @@ pull_request_rules:
       label:
         add:
           - mergify-test
+merge_protections:
+  - name: huohuo-test-protection
+    if: []
+    success_conditions:
+      - base = main
