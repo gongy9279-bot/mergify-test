@@ -13,3 +13,9 @@ pull_request_rules:
       label:
         add:
           - mergify-test
+  - name: huohuo-comment-test
+    conditions:
+      - base = main
+    actions:
+      comment:
+        message: Mergify workflow automation test comment.
