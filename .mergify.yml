@@ -1,0 +1,15 @@
+queue_rules:
+  - name: default
+    queue_conditions:
+      - base=main
+    merge_conditions:
+      - "#approved-reviews-by>=0"
+
+pull_request_rules:
+  - name: label test PRs
+    conditions:
+      - base=main
+    actions:
+      label:
+        add:
+          - mergify-test
